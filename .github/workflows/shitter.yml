@@ -1,0 +1,19 @@
+name: Build nitter
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "dev", "test"]
+    paths:
+      - '.github/workflows/shitter.yml'
+      - '.github/workflows/build-docker.yml'
+      - 'shitter/**'
+  schedule:
+    - cron: "5 5 * * 2,5"
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-docker.yml
+    secrets: inherit
+    with:
+      name: shitter
+      url: https://codeberg.org/shitter/shitter.git

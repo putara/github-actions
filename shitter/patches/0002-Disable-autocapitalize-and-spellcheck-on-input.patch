@@ -1,0 +1,39 @@
+From 782b9013c45b0e8639cefc2c3874882cafa3ad2b Mon Sep 17 00:00:00 2001
+From: putara <38089082+putara@users.noreply.github.com>
+Date: Sat, 29 Nov 2025 22:48:52 +1300
+Subject: [PATCH 2/2] Disable autocapitalize and spellcheck on input
+
+---
+ src/views/renderutils.nim | 2 +-
+ src/views/search.nim      | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/views/renderutils.nim b/src/views/renderutils.nim
+index aca3c45..beca1f3 100644
+--- a/src/views/renderutils.nim
++++ b/src/views/renderutils.nim
+@@ -101,7 +101,7 @@ proc genInput*(pref, label, state, placeholder: string; class=""; autofocus=true
+   buildHtml(tdiv(class=("pref-group pref-input " & class), title=pref)):
+     if label.len > 0:
+       label(`for`=pref): text label
+-    input(name=pref, `type`="text", placeholder=p, value=state, autofocus=(autofocus and state.len == 0))
++    input(name=pref, `type`="text", placeholder=p, value=state, autofocus=(autofocus and state.len == 0), autocapitalize="none", spellcheck="false")
+ 
+ proc genSelect*(pref, label, state: string; options: seq[string]): VNode =
+   buildHtml(tdiv(class="pref-group pref-input", title=pref)):
+diff --git a/src/views/search.nim b/src/views/search.nim
+index 057ecdb..5a267f8 100644
+--- a/src/views/search.nim
++++ b/src/views/search.nim
+@@ -22,7 +22,7 @@ proc renderSearch*(): VNode =
+   buildHtml(tdiv(class="panel-container")):
+     tdiv(class="search-bar"):
+       form(`method`="get", action="/search", autocomplete="off"):
+-        input(`type`="text", name="q", autofocus="",
++        input(`type`="text", name="q", autofocus="", autocapitalize="none", spellcheck="false",
+               placeholder="Search or paste link...", dir="auto")
+         button(`type`="submit"): icon "search"
+ 
+-- 
+2.56.1
+
