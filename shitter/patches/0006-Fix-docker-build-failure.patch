@@ -1,0 +1,27 @@
+From bf4ae6c5039e64ccd6a19e7a47cab9b9690f0a2a Mon Sep 17 00:00:00 2001
+From: putara <38089082+putara@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 00:08:54 +1300
+Subject: [PATCH] Fix docker build failure
+
+---
+ Dockerfile | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/Dockerfile b/Dockerfile
+index 098673b..b12888f 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -40,6 +40,10 @@ RUN --mount=type=cache,id=nimble-${TARGETPLATFORM},target=/root/.nimble,sharing=
+         riscv64/*) CROSS="--os:linux --cpu:riscv64 --gcc.exe:riscv64-linux-gnu-gcc --gcc.linkerexe:riscv64-linux-gnu-gcc" ;; \
+         *)       CROSS="" ;; \
+       esac; \
++      for d in ~/.nimble/pkgs2/*/; do \
++        if [ -d "$d/src" ]; then echo "srcPaths.add(\"$d/src\")"; \
++        else echo "srcPaths.add(\"$d\")"; fi; \
++      done > nimble.paths; \
+       nimble scss; \
+       nimble md; \
+       nimble build -d:danger -d:strip --mm:refc $LTO $CROSS'
+-- 
+2.56.1
+

@@ -1,3 +1,4 @@
 0001-Allow-http-instead-of-https-for-local-use.patch
 0002-Disable-autocapitalize-and-spellcheck-on-input.patch
 0005-Prevent-autofocus-on-search.patch
+0006-Fix-docker-build-failure.patch

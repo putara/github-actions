@@ -1,42 +1,40 @@
-From 5b86ed60590ea20bc4f9e7ee16189634d0be5de1 Mon Sep 17 00:00:00 2001
+From 6db5d7f04e8ff2c8558538f0bea515d6a6bec5bc Mon Sep 17 00:00:00 2001
 From: putara <38089082+putara@users.noreply.github.com>
 Date: Mon, 6 Oct 2025 00:44:36 +1300
 Subject: [PATCH 1/2] Allow http instead of https for local use
 
 ---
- src/formatters.nim | 26 +++++++++++++-------------
- 1 file changed, 13 insertions(+), 13 deletions(-)
+ src/formatters.nim | 18 +++++++++---------
+ 1 file changed, 9 insertions(+), 9 deletions(-)
 
 diff --git a/src/formatters.nim b/src/formatters.nim
-index 0722466..205c15d 100644
+index 827f123..6fa2e4a 100644
 --- a/src/formatters.nim
 +++ b/src/formatters.nim
-@@ -9,16 +9,16 @@ const
+@@ -10,15 +10,15 @@ const
    twitter = parseUri("https://x.com")
  
  let
--  twRegex = re"(?<=(?<!\S)https:\/\/|(?<=\s))(www\.|mobile\.)?twitter\.com"
-+  twRegex = re"(https?:\/\/|(?<=\s))(www\.|mobile\.)?twitter\.com"
-   twLinkRegex = re"""<a href="https:\/\/twitter.com([^"]+)">twitter\.com(\S+)</a>"""
--  xRegex = re"(?<=(?<!\S)https:\/\/|(?<=\s))(www\.|mobile\.)?x\.com"
-+  xRegex = re"(https?:\/\/|(?<=\s))(www\.|mobile\.)?x\.com"
-   xLinkRegex = re"""<a href="https:\/\/x.com([^"]+)">x\.com(\S+)</a>"""
+-  twRegex = re2"(?<=(?<!\S)https:\/\/|(?<=\s))(www\.|mobile\.)?twitter\.com"
++  twRegex = re2"((?<!\S)https?:\/\/|(?<=\s))(www\.|mobile\.)?twitter\.com"
+   twLinkRegex = re2"""<a href="https:\/\/twitter.com([^"]+)">twitter\.com(\S+)</a>"""
+-  xRegex = re2"(?<=(?<!\S)https:\/\/|(?<=\s))(www\.|mobile\.)?x\.com"
++  xRegex = re2"((?<!\S)https?:\/\/|(?<=\s))(www\.|mobile\.)?x\.com"
+   xLinkRegex = re2"""<a href="https:\/\/x.com([^"]+)">x\.com(\S+)</a>"""
  
--  ytRegex = re(r"([A-z.]+\.)?youtube\.com", {reStudy, reIgnoreCase})
-+  ytRegex = re(r"(https?:\/\/|(?<=\s))([A-z.]+\.)?youtube\.com", {reStudy, reIgnoreCase})
-   ytShortRegex = re(r"""(?<![A-z0-9.-])((www|m)\.)?youtu\.be/([\w-]+)(\?[^\s"'<>]*)?""", {reStudy, reIgnoreCase})
+-  ytRegex = re2(r"([A-z.]+\.)?youtube\.com", {regexCaseless})
++  ytRegex = re2(r"((?<!\S)https?:\/\/|(?<=\s))([A-z.]+\.)?youtube\.com", {regexCaseless})
+   ytShortRegex = re2(r"""(?<![A-z0-9.-])((www|m)\.)?youtu\.be/([\w-]+)(\?[^\s"'<>]*)?""", {regexCaseless})
  
--  rdRegex = re"(?<![.b])((www|np|new|amp|old)\.)?reddit.com"
--  rdShortRegex = re"(?<![.b])redd\.it\/"
-+  rdRegex = re"(https?:\/\/|(?<=\s))(?<![.b])((www|np|new|amp|old)\.)?reddit.com"
-+  rdShortRegex = re"(https?:\/\/|(?<=\s))(?<![.b])redd\.it\/"
+-  rdRegex = re2"(?<![.b])((www|np|new|amp|old)\.)?reddit.com"
++  rdRegex = re2"((?<!\S)https?:\/\/|(?<=\s))(?<![.b])((www|np|new|amp|old)\.)?reddit.com"
+   rdShortRegex = re2"(?<![.b])redd\.it\/"
    # Videos cannot be supported uniformly between Teddit and Libreddit,
    # so v.redd.it links will not be replaced.
-   # Images aren't supported due to errors from Teddit when the image
-@@ -62,26 +62,26 @@ proc replaceUrls*(body: string; prefs: Prefs; absolute=""): string =
+@@ -131,26 +131,26 @@ proc replaceUrls*(body: string; prefs: Prefs; absolute=""): string =
    if prefs.replaceYouTube.len > 0 and "youtu" in result:
      let youtubeHost = strip(prefs.replaceYouTube, chars={'/'})
-     result = result.replacef(ytShortRegex, youtubeHost & "/watch?v=$3")
+     result = result.replace(ytShortRegex, youtubeHost & "/watch?v=$3")
 -    result = result.replace(ytRegex, youtubeHost)
 +    result = result.replace(ytRegex, "//" & youtubeHost)
  
@@ -46,24 +44,21 @@ index 0722466..205c15d 100644
 -      result = result.replace(tco, https & twitterHost & "/t.co")
 +      result = result.replace(tco, "//" & twitterHost & "/t.co")
      if "x.com" in result:
--      result = result.replace(xRegex, twitterHost)
-+      result = result.replace(xRegex, "//" & twitterHost)
-       result = result.replacef(xLinkRegex, a(
+       result = result.replace(xRegex, twitterHost)
+       result = result.replace(xLinkRegex, a(
 -        twitterHost & "$2", href = https & twitterHost & "$1"))
 +        twitterHost & "$2", href = "//" & twitterHost & "$1"))
      if "twitter.com" in result:
        result = result.replace(cards, twitterHost & "/cards")
--      result = result.replace(twRegex, twitterHost)
-+      result = result.replace(twRegex, "//" & twitterHost)
-       result = result.replacef(twLinkRegex, a(
+       result = result.replace(twRegex, twitterHost)
+       result = result.replace(twLinkRegex, a(
 -        twitterHost & "$2", href = https & twitterHost & "$1"))
 +        twitterHost & "$2", href = "//" & twitterHost & "$1"))
  
    if prefs.replaceReddit.len > 0 and ("reddit.com" in result or "redd.it" in result):
      let redditHost = strip(prefs.replaceReddit, chars={'/'})
--    result = result.replace(rdShortRegex, redditHost & "/comments/")
+     result = result.replace(rdShortRegex, redditHost & "/comments/")
 -    result = result.replace(rdRegex, redditHost)
-+    result = result.replace(rdShortRegex, "//" & redditHost & "/comments/")
 +    result = result.replace(rdRegex, "//" & redditHost)
      if redditHost in result and "/gallery/" in result:
        result = result.replace("/gallery/", "/comments/")

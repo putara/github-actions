@@ -1,4 +1,4 @@
-name: Build nitter
+name: Build shitter
 on:
   workflow_dispatch:
   push:
